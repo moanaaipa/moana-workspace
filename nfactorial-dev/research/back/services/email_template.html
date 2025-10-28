@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>Your AI Response is Ready</title>
+    <style>
+      .markdown-content {
+        color: hsl(228, 5%, 90%) !important;
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        max-width: 100%;
+      }
+      .markdown-content p {
+        margin-bottom: 24px;
+        word-wrap: break-word;
+        color: hsl(228, 5%, 90%) !important;
+      }
+      .markdown-content strong {
+        font-weight: 700 !important;
+        color: hsl(228, 5%, 100%) !important;
+        background-color: hsl(228, 30%, 15%) !important;
+        padding: 0.1em 0.2em !important;
+        border-radius: 0.2em !important;
+      }
+      .markdown-content a {
+        color: hsl(228, 80.9%, 59%) !important;
+        text-decoration: none;
+      }
+      .markdown-content ol {
+        padding-left: 20px;
+        margin-bottom: 24px;
+        list-style-type: decimal;
+        color: hsl(228, 5%, 90%) !important;
+      }
+      .markdown-content ul {
+        padding-left: 20px;
+        margin-bottom: 24px;
+        list-style-type: disc;
+        color: hsl(228, 5%, 90%) !important;
+      }
+      .markdown-content li {
+        margin-left: 4px;
+        margin-bottom: 8px;
+        color: hsl(228, 5%, 90%) !important;
+      }
+      .markdown-content h1 {
+        font-size: 30px;
+        font-weight: bold;
+        margin-bottom: 16px;
+        color: hsl(228, 80.9%, 59%) !important;
+      }
+      .markdown-content h2 {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 12px;
+        color: hsl(228, 80.9%, 59%) !important;
+      }
+      .markdown-content h3 {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: hsl(228, 80.9%, 59%) !important;
+      }
+      .markdown-content h4 {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: hsl(228, 80.9%, 59%) !important;
+      }
+      .markdown-content h5,
+      .markdown-content h6 {
+        font-size: 16px;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: hsl(228, 80.9%, 59%) !important;
+      }
+      .markdown-content blockquote {
+        border-left: 4px solid hsl(228, 30%, 18%);
+        padding-left: 16px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        margin-bottom: 16px;
+        font-style: italic;
+        color: hsl(228, 5%, 60%) !important;
+      }
+      .markdown-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 24px;
+      }
+      .markdown-content th {
+        border: 1px solid hsl(228, 30%, 18%);
+        padding: 8px 16px;
+        font-weight: bold;
+        text-align: left;
+        color: hsl(228, 80.9%, 59%) !important;
+      }
+      .markdown-content td {
+        border: 1px solid hsl(228, 30%, 18%);
+        padding: 8px 16px;
+        color: hsl(228, 5%, 90%) !important;
+      }
+      .markdown-content img {
+        max-width: 100%;
+        height: auto;
+        margin-top: 16px;
+        margin-bottom: 16px;
+      }
+      .markdown-content code {
+        background: hsl(228, 30%, 15%);
+        padding: 0.2em 0.4em;
+        border-radius: 0.3em;
+        font-family: monospace;
+        font-size: 0.9em;
+        color: hsl(228, 5%, 90%) !important;
+      }
+      .markdown-content pre {
+        background: hsl(228, 30%, 15%);
+        padding: 1em;
+        border-radius: 0.75rem;
+        overflow-x: auto;
+        margin-bottom: 24px;
+      }
+      .markdown-content pre code {
+        background: none;
+        padding: 0;
+      }
+      @media screen and (min-width: 600px) {
+        .container {
+          max-width: 600px !important;
+        }
+      }
+    </style>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      background-color: hsl(220, 9%, 7%);
+    "
+  >
+    <div
+      class="container"
+      style="
+        width: 100%;
+        margin: 0 auto;
+        background-color: hsl(220, 9%, 7%);
+        padding: 16px;
+      "
+    >
+      <!-- Header -->
+      <div style="text-align: center; padding: 12px 0; margin-bottom: 16px">
+        <h1
+          style="color: hsl(228, 5%, 90%); margin: 0 0 8px 0; font-size: 20px"
+        >
+          Your AI Response is Ready
+        </h1>
+        <div
+          style="
+            background-color: hsl(228, 30%, 10%);
+            border-radius: 8px;
+            padding: 8px 16px;
+            display: inline-block;
+            border: 1px solid hsl(228, 30%, 18%);
+          "
+        >
+          <span style="color: hsl(228, 5%, 90%); font-size: 14px">
+            ⚡ Completed in ${eta_ai}
+          </span>
+          <span
+            style="color: hsl(228, 5%, 60%); margin: 0 12px; font-size: 14px"
+            >•</span
+          >
+          <span style="color: hsl(228, 5%, 90%); font-size: 14px">
+            Saved
+            <span style="color: hsl(228, 80.9%, 59%)">${eta_human}</span> of
+            work
+          </span>
+        </div>
+      </div>
+
+      <!-- Question Section -->
+      <div
+        style="
+          background-color: hsl(228, 30%, 10%);
+          padding: 12px 16px;
+          border-radius: 0.75rem;
+          margin-bottom: 16px;
+          border: 1px solid hsl(228, 30%, 18%);
+        "
+      >
+        <p style="color: hsl(228, 5%, 60%); margin: 0 0 4px 0; font-size: 13px">
+          Your Question:
+        </p>
+        <p
+          style="
+            color: hsl(228, 5%, 90%);
+            margin: 0;
+            font-weight: 500;
+            font-size: 14px;
+          "
+        >
+          ${user_question}
+        </p>
+      </div>
+
+      <!-- Response Section -->
+      <div
+        style="
+          background-color: hsl(228, 30%, 10%);
+          padding: 12px 16px;
+          border-radius: 0.75rem;
+          margin-bottom: 16px;
+          border: 1px solid hsl(228, 30%, 18%);
+        "
+      >
+        <p style="color: hsl(228, 5%, 60%); margin: 0 0 4px 0; font-size: 13px">
+          AI Response:
+        </p>
+        <div
+          class="markdown-content"
+          style="font-size: 14px"
+        >
+          ${marked(ai_response)}
+        </div>
+      </div>
+
+      <!-- CTA Button -->
+      <div style="text-align: center; margin: 20px 0">
+        <a
+          href="${redirect_url}"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-saferedirecturl="${redirect_url}"
+          style="
+            background-color: hsl(228, 80.9%, 59%);
+            color: hsl(0, 0%, 100%);
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+            font-size: 14px;
+            line-height: 1.5;
+          "
+          >View in App</a
+        >
+      </div>
+
+      <!-- Footer -->
+      <div
+        style="
+          text-align: center;
+          margin-top: 20px;
+          padding-top: 16px;
+          border-top: 1px solid hsl(228, 30%, 18%);
+        "
+      >
+        <p style="color: hsl(228, 5%, 60%); font-size: 12px; margin: 0">
+          nFactorial Research • research@nfactorial.dev
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

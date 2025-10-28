@@ -1,0 +1,11 @@
+{
+  "name": "nfactorial",
+  "version": "1.0.0",
+  "main": "index.js",
+  "repository": "https://github.com/nurdabolatov/research",
+  "author": "effuone <albkfil@gmail.com>",
+  "license": "MIT",
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}

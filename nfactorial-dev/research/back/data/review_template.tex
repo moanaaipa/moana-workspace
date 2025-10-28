@@ -1,0 +1,124 @@
+\documentclass[10pt, twocolumn]{article}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{multicol}
+\geometry{margin=0.5in}
+
+\begin{document}
+\small % Reduce the font size
+
+\title{\vspace{-2em}{{company_name}}}
+\author{ {{tagline}} }
+\date{}
+\maketitle
+
+\section*{AI Recommendation}
+{{recommendation}}
+
+\section*{VC Investment Decision Tree Analysis}
+{{decision_tree}}
+{{tree_reasoning}}
+
+{% if bill_gurley_analysis %}
+\section*{Bill Gurley Analysis For Marketplaces}
+\begin{enumerate}
+    {% for factor in bill_gurley_analysis %}
+    \item {{ factor }}
+    {% endfor %}
+\end{enumerate}
+\textbf{Total Score}: {{bill_gurley_score}}
+{% endif %}
+
+\section*{Pre-Parade}
+{{pre_parade}}
+
+\section*{Pre-Mortem}
+{{pre_mortem}}
+
+\section*{Basics}
+\begin{itemize}[leftmargin=*]
+\item\textbf{Product Live}: {{basics.product_live}}
+\item\textbf{Product Type}: {{basics.product_type}}
+\item\textbf{Categories}: {{basics.categories}}
+\item\textbf{Business Model}: {{basics.business_model}}
+\item\textbf{Revenue Model}: {{basics.revenue_model}}
+\item\textbf{Investment Round}: {{basics.investment_round}}
+\item\textbf{Industries}: {{basics.industries}}
+\item\textbf{Geography}: {{basics.geography}}
+\end{itemize}
+
+\section*{Team}
+\begin{itemize}[leftmargin=*]
+    {% for founder in team %}
+    \item\textbf{ {{founder.name}} }{% if founder.profile_url %} ({{founder.profile_url_latex}}){% endif %}: {{founder.profile_info}}
+    {% endfor %}
+\end{itemize}
+
+\section*{Problem}
+{{problem}}
+
+\section*{Solution}
+{{solution}}
+
+\section*{Traction}
+{{traction}}
+
+\section*{Investment Multiplier}
+{{investment_multiplier}}
+
+\section*{Market}
+\begin{itemize}[leftmargin=*]
+\item\textbf{TAM}: {{market.tam}}
+\item\textbf{SAM}: {{market.sam}}
+\item\textbf{SOM}: {{market.som}}
+\item\textbf{Sources}:
+    \begin{itemize}[leftmargin=*]
+    {% for source in market.sources %}
+    \item {{source.latex}}
+    {% endfor %}
+    \end{itemize}
+\end{itemize}
+
+
+\section*{Similar companies}
+\begin{enumerate}
+    {% for company in similar_companies %}
+    \item {{company.website_latex}}: {{company.info}}
+
+    Recent News:
+    \begin{itemize}[leftmargin=*]
+    {% for news in company.recent_news.news %}
+    \item {{news}}
+    {% endfor %}
+    \end{itemize}
+
+    {% endfor %}
+\end{enumerate}
+
+{% if recent_news.news %}
+\section*{Recent News}
+\begin{itemize}[leftmargin=*]
+    {% for news in recent_news.news %}
+    \item {{news}}
+    {% endfor %}
+\end{itemize}
+{% endif %}
+
+\section*{Pitch Deck Quality According to YC}
+{{pitch_deck_quality}}
+
+\section*{Pitch Deck Q&A According to YC}
+{{pitch_deck_qa}}
+
+\section*{Defensibility Analysis}
+{{defensibility_analysis}}
+
+\section*{Timing}
+{{timing}}
+
+\section*{Terms}
+{{terms}}
+
+\end{document}

@@ -1,0 +1,356 @@
+[
+  {
+    "name": "company_name",
+    "type": "string",
+    "example": "FMC Corporation",
+    "description": "Name of the company. All fields can be null."
+  },
+  {
+    "name": "ticker_symbol",
+    "type": "string",
+    "example": "FMC",
+    "description": "The company's stock ticker symbol. All fields can be null."
+  },
+  {
+    "name": "industry",
+    "type": "string",
+    "example": "Chemicals",
+    "description": "Industry classification. All fields can be null."
+  },
+  {
+    "name": "q1_2024_revenue",
+    "type": "number",
+    "example": 918,
+    "description": "Revenue for Q1 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q1_2024_net_income",
+    "type": "number",
+    "example": -2.7,
+    "description": "Net income for Q1 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q1_2024_eps_basic",
+    "type": "number",
+    "example": 0.72,
+    "description": "Earnings per share (Basic) for Q1 2024. All fields can be null."
+  },
+  {
+    "name": "q1_2024_pe_ratio",
+    "type": "string",
+    "example": "N/A",
+    "description": "Price-to-earnings ratio for Q1 2024. May be 'N/A' if not applicable. All fields can be null."
+  },
+  {
+    "name": "q1_2024_revenue_growth_yoy",
+    "type": "number",
+    "example": 3.66,
+    "description": "Year-over-year revenue growth for Q1 2024 as a percentage. All fields can be null."
+  },
+  {
+    "name": "q1_2024_market_cap",
+    "type": "number",
+    "example": 7951,
+    "description": "Market capitalization for Q1 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q1_2024_operating_cash_flow",
+    "type": "number",
+    "example": 197,
+    "description": "Operating cash flow for Q1 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q1_2024_free_cash_flow",
+    "type": "number",
+    "example": -185.1,
+    "description": "Free cash flow for Q1 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q1_2024_net_cash_flow",
+    "type": "number",
+    "example": -115.4,
+    "description": "Net cash flow for Q1 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q1_2024_total_assets",
+    "type": "number",
+    "example": 11978,
+    "description": "Total assets for Q1 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q1_2024_total_liabilities",
+    "type": "number",
+    "example": 7646,
+    "description": "Total liabilities for Q1 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q1_2024_shareholders_equity",
+    "type": "number",
+    "example": 4333,
+    "description": "Shareholders' equity for Q1 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q1_2024_debt_equity_ratio",
+    "type": "number",
+    "example": 0.54,
+    "description": "Debt-to-equity ratio for Q1 2024. All fields can be null."
+  },
+  {
+    "name": "q1_2024_roe",
+    "type": "number",
+    "example": 1.33,
+    "description": "Return on equity for Q1 2024 as a percentage. All fields can be null."
+  },
+  {
+    "name": "q2_2024_revenue",
+    "type": "number",
+    "example": 1038,
+    "description": "Revenue for Q2 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q2_2024_net_income",
+    "type": "number",
+    "example": 295.1,
+    "description": "Net income for Q2 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q2_2024_eps_basic",
+    "type": "number",
+    "example": 0.81,
+    "description": "Earnings per share (Basic) for Q2 2024. All fields can be null."
+  },
+  {
+    "name": "q2_2024_pe_ratio",
+    "type": "number",
+    "example": 5.19,
+    "description": "Price-to-earnings ratio for Q2 2024. All fields can be null."
+  },
+  {
+    "name": "q2_2024_revenue_growth_yoy",
+    "type": "number",
+    "example": 1.16,
+    "description": "Year-over-year revenue growth for Q2 2024 as a percentage. All fields can be null."
+  },
+  {
+    "name": "q2_2024_market_cap",
+    "type": "number",
+    "example": 7183,
+    "description": "Market capitalization for Q2 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q2_2024_operating_cash_flow",
+    "type": "number",
+    "example": 296,
+    "description": "Operating cash flow for Q2 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q2_2024_free_cash_flow",
+    "type": "number",
+    "example": 284.9,
+    "description": "Free cash flow for Q2 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q2_2024_net_cash_flow",
+    "type": "number",
+    "example": 53.7,
+    "description": "Net cash flow for Q2 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q2_2024_total_assets",
+    "type": "number",
+    "example": 12131,
+    "description": "Total assets for Q2 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q2_2024_total_liabilities",
+    "type": "number",
+    "example": 7550,
+    "description": "Total liabilities for Q2 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q2_2024_shareholders_equity",
+    "type": "number",
+    "example": 4581,
+    "description": "Shareholders' equity for Q2 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q2_2024_debt_equity_ratio",
+    "type": "number",
+    "example": 0.57,
+    "description": "Debt-to-equity ratio for Q2 2024. All fields can be null."
+  },
+  {
+    "name": "q2_2024_roe",
+    "type": "number",
+    "example": 7.7,
+    "description": "Return on equity for Q2 2024 as a percentage. All fields can be null."
+  },
+  {
+    "name": "q3_2024_revenue",
+    "type": "number",
+    "example": 1065,
+    "description": "Revenue for Q3 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q3_2024_net_income",
+    "type": "number",
+    "example": 65,
+    "description": "Net income for Q3 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q3_2024_eps_basic",
+    "type": "number",
+    "example": 0.78,
+    "description": "Earnings per share (Basic) for Q3 2024. All fields can be null."
+  },
+  {
+    "name": "q3_2024_pe_ratio",
+    "type": "number",
+    "example": 5.67,
+    "description": "Price-to-earnings ratio for Q3 2024. All fields can be null."
+  },
+  {
+    "name": "q3_2024_revenue_growth_yoy",
+    "type": "number",
+    "example": 0.38,
+    "description": "Year-over-year revenue growth for Q3 2024 as a percentage. All fields can be null."
+  },
+  {
+    "name": "q3_2024_market_cap",
+    "type": "number",
+    "example": 8231,
+    "description": "Market capitalization for Q3 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q3_2024_operating_cash_flow",
+    "type": "number",
+    "example": 312,
+    "description": "Operating cash flow for Q3 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q3_2024_free_cash_flow",
+    "type": "number",
+    "example": 125.5,
+    "description": "Free cash flow for Q3 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q3_2024_net_cash_flow",
+    "type": "number",
+    "example": -54.8,
+    "description": "Net cash flow for Q3 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q3_2024_total_assets",
+    "type": "number",
+    "example": 12219,
+    "description": "Total assets for Q3 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q3_2024_total_liabilities",
+    "type": "number",
+    "example": 7589,
+    "description": "Total liabilities for Q3 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q3_2024_shareholders_equity",
+    "type": "number",
+    "example": 4630,
+    "description": "Shareholders' equity for Q3 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q3_2024_debt_equity_ratio",
+    "type": "number",
+    "example": 0.59,
+    "description": "Debt-to-equity ratio for Q3 2024. All fields can be null."
+  },
+  {
+    "name": "q3_2024_roe",
+    "type": "number",
+    "example": 21.35,
+    "description": "Return on equity for Q3 2024 as a percentage. All fields can be null."
+  },
+  {
+    "name": "q4_2024_revenue",
+    "type": "number",
+    "example": 1224,
+    "description": "Revenue for Q4 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q4_2024_net_income",
+    "type": "number",
+    "example": -16.3,
+    "description": "Net income for Q4 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q4_2024_eps_basic",
+    "type": "number",
+    "example": -0.12,
+    "description": "Earnings per share (Basic) for Q4 2024. All fields can be null."
+  },
+  {
+    "name": "q4_2024_pe_ratio",
+    "type": "string",
+    "example": "N/A",
+    "description": "Price-to-earnings ratio for Q4 2024. May be 'N/A' if not applicable. All fields can be null."
+  },
+  {
+    "name": "q4_2024_revenue_growth_yoy",
+    "type": "number",
+    "example": 2.24,
+    "description": "Year-over-year revenue growth for Q4 2024 as a percentage. All fields can be null."
+  },
+  {
+    "name": "q4_2024_market_cap",
+    "type": "number",
+    "example": 6068,
+    "description": "Market capitalization for Q4 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q4_2024_operating_cash_flow",
+    "type": "number",
+    "example": 327,
+    "description": "Operating cash flow for Q4 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q4_2024_free_cash_flow",
+    "type": "number",
+    "example": 377.9,
+    "description": "Free cash flow for Q4 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q4_2024_net_cash_flow",
+    "type": "number",
+    "example": -59.4,
+    "description": "Net cash flow for Q4 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q4_2024_total_assets",
+    "type": "number",
+    "example": 11653,
+    "description": "Total assets for Q4 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q4_2024_total_liabilities",
+    "type": "number",
+    "example": 7145,
+    "description": "Total liabilities for Q4 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q4_2024_shareholders_equity",
+    "type": "number",
+    "example": 4508,
+    "description": "Shareholders' equity for Q4 2024 in millions. All fields can be null."
+  },
+  {
+    "name": "q4_2024_debt_equity_ratio",
+    "type": "number",
+    "example": 0.62,
+    "description": "Debt-to-equity ratio for Q4 2024. All fields can be null."
+  },
+  {
+    "name": "q4_2024_roe",
+    "type": "number",
+    "example": -2.34,
+    "description": "Return on equity for Q4 2024 as a percentage. All fields can be null."
+  }
+]

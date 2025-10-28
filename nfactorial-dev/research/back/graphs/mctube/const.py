@@ -1,0 +1,1 @@
+MAX_VIDEO_LENGTH=300 # in minutes

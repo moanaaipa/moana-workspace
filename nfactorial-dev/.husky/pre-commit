@@ -1,0 +1,5 @@
+# Run lint-staged only if changes are in the front-end folder
+if git diff --cached --name-only | grep '^research/front/' > /dev/null; then
+  cd research/front
+  yarn lint-staged
+fi
