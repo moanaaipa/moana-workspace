@@ -18,6 +18,7 @@ from src.core.patch_for_gemini import patch_openai_to_gemini
 patch_openai_to_gemini()
 
 from src.analysis.process import ProcessDeckFileBytes
+from src.bot.whitelist import WhitelistManager
 
 # Загружаем переменные окружения
 load_dotenv()
@@ -31,6 +32,9 @@ class DealMemoBot:
     """Главный класс телеграм-бота для анализа питч-деков"""
 
     def __init__(self):
+        # Инициализируем whitelist manager
+        self.whitelist = WhitelistManager()
+
         # Создаем thread pool для параллельной обработки PDF
         from concurrent.futures import ThreadPoolExecutor
         executor = ThreadPoolExecutor(max_workers=5)  # До 5 PDF одновременно
@@ -66,6 +70,13 @@ class DealMemoBot:
         """Настройка обработчиков команд и сообщений"""
         self.app.add_handler(CommandHandler("start", self.start_command))
         self.app.add_handler(CommandHandler("help", self.help_command))
+
+        # Админ команды
+        self.app.add_handler(CommandHandler("adduser", self.add_user_command))
+        self.app.add_handler(CommandHandler("removeuser", self.remove_user_command))
+        self.app.add_handler(CommandHandler("listusers", self.list_users_command))
+        self.app.add_handler(CommandHandler("stats", self.stats_command))
+
         self.app.add_handler(CallbackQueryHandler(self.handle_callback))
         self.app.add_handler(MessageHandler(filters.Document.ALL, self.handle_document))
         self.app.add_handler(MessageHandler(filters.COMMAND, self.unknown_command))
@@ -228,6 +239,21 @@ class DealMemoBot:
 
     async def handle_document(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         """Обработчик загруженных файлов"""
+        user_id = update.effective_user.id
+        username = update.effective_user.username or update.effective_user.first_name
+
+        # Проверка доступа
+        if not self.whitelist.is_allowed(user_id):
+            await update.message.reply_text(
+                "🔒 *Доступ запрещен*\n\n"
+                "Этот бот доступен только авторизованным пользователям.\n"
+                f"Ваш ID: `{user_id}`\n\n"
+                "Для получения доступа свяжитесь с администратором.",
+                parse_mode=ParseMode.MARKDOWN
+            )
+            print(f"❌ Access denied for user {user_id} ({username})")
+            return
+
         document = update.message.document
         file_name = document.file_name.lower()
 
@@ -397,6 +423,105 @@ class DealMemoBot:
             print(f"❌ Error in _process_deck: {e}")
             print(f"Full traceback:\n{traceback.format_exc()}")
             raise
+
+    # ========== АДМИН КОМАНДЫ ==========
+
+    async def add_user_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Добавить пользователя в whitelist"""
+        user_id = update.effective_user.id
+
+        if not self.whitelist.is_admin(user_id):
+            await update.message.reply_text("❌ У вас нет прав администратора")
+            return
+
+        if not context.args:
+            await update.message.reply_text(
+                "Использование: `/adduser USER_ID`\n"
+                "Пример: `/adduser 123456789`",
+                parse_mode=ParseMode.MARKDOWN
+            )
+            return
+
+        try:
+            target_user_id = int(context.args[0])
+            if self.whitelist.add_user(target_user_id):
+                await update.message.reply_text(
+                    f"✅ Пользователь `{target_user_id}` добавлен в whitelist",
+                    parse_mode=ParseMode.MARKDOWN
+                )
+            else:
+                await update.message.reply_text("ℹ️ Пользователь уже есть в whitelist")
+        except ValueError:
+            await update.message.reply_text("❌ Неверный формат ID")
+
+    async def remove_user_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Удалить пользователя из whitelist"""
+        user_id = update.effective_user.id
+
+        if not self.whitelist.is_admin(user_id):
+            await update.message.reply_text("❌ У вас нет прав администратора")
+            return
+
+        if not context.args:
+            await update.message.reply_text(
+                "Использование: `/removeuser USER_ID`\n"
+                "Пример: `/removeuser 123456789`",
+                parse_mode=ParseMode.MARKDOWN
+            )
+            return
+
+        try:
+            target_user_id = int(context.args[0])
+            if self.whitelist.remove_user(target_user_id):
+                await update.message.reply_text(
+                    f"✅ Пользователь `{target_user_id}` удален из whitelist",
+                    parse_mode=ParseMode.MARKDOWN
+                )
+            else:
+                await update.message.reply_text("ℹ️ Пользователь не найден в whitelist")
+        except ValueError:
+            await update.message.reply_text("❌ Неверный формат ID")
+
+    async def list_users_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Список всех пользователей в whitelist"""
+        user_id = update.effective_user.id
+
+        if not self.whitelist.is_admin(user_id):
+            await update.message.reply_text("❌ У вас нет прав администратора")
+            return
+
+        users = self.whitelist.get_all_users()
+        admins = self.whitelist.get_all_admins()
+
+        text = "👥 *Whitelist пользователей*\n\n"
+        text += f"🔑 *Админы* ({len(admins)}):\n"
+        for admin_id in admins:
+            text += f"  • `{admin_id}`\n"
+        text += f"\n✅ *Пользователи* ({len(users)}):\n"
+        for uid in users:
+            text += f"  • `{uid}`\n"
+
+        if not users and not admins:
+            text += "\nСписок пуст"
+
+        await update.message.reply_text(text, parse_mode=ParseMode.MARKDOWN)
+
+    async def stats_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Статистика whitelist"""
+        user_id = update.effective_user.id
+
+        if not self.whitelist.is_admin(user_id):
+            await update.message.reply_text("❌ У вас нет прав администратора")
+            return
+
+        stats = self.whitelist.get_stats()
+        text = (
+            "📊 *Статистика whitelist*\n\n"
+            f"🔑 Админов: {stats['admins_count']}\n"
+            f"✅ Пользователей: {stats['users_count']}\n"
+            f"📈 Всего: {stats['total']}"
+        )
+        await update.message.reply_text(text, parse_mode=ParseMode.MARKDOWN)
 
     def run(self):
         """Запуск бота"""
