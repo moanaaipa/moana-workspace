@@ -60,8 +60,12 @@ class DealMemoBot:
         """Настройка команд бота после инициализации"""
         from telegram import BotCommand
         commands = [
-            BotCommand("start", "🚀 Начать работу сботом"),
+            BotCommand("start", "🚀 Начать работу с ботом"),
             BotCommand("help", "📖 Помощь и инструкции"),
+            BotCommand("adduser", "➕ Добавить пользователя (админ)"),
+            BotCommand("removeuser", "➖ Удалить пользователя (админ)"),
+            BotCommand("listusers", "👥 Список пользователей (админ)"),
+            BotCommand("stats", "📊 Статистика (админ)"),
         ]
         await application.bot.set_my_commands(commands)
         print("✅ Команды бота зарегистрированы")
