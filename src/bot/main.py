@@ -308,19 +308,29 @@ class DealMemoBot:
                 parse_mode=ParseMode.MARKDOWN
             )
 
-            # Отправляем PDF отчет
+            # Определяем тип файла - PDF начинается с "%PDF"
+            is_pdf = pdf_result[:4] == b'%PDF'
+            file_extension = 'pdf' if is_pdf else 'txt'
+
+            caption = (
+                "✅ *Ваш инвестиционный меморандум готов!*\n\n"
+                "📊 В отчете вы найдете:\n"
+                "• Полный анализ компании\n"
+                "• Исследование рынка\n"
+                "• Анализ команды\n"
+                "• Инвестиционную рекомендацию\n\n"
+            )
+
+            if not is_pdf:
+                caption += "⚠️ _Отчет в текстовом формате (установите LaTeX для PDF)_\n\n"
+
+            caption += "Спасибо за использование DealMemo Bot! 🚀"
+
+            # Отправляем отчет с правильным расширением
             await update.message.reply_document(
                 document=pdf_result,
-                filename=f"dealmemo_{file_name.replace('.pptx', '')}.pdf",
-                caption=(
-                    "✅ *Ваш инвестиционный меморандум готов!*\n\n"
-                    "📊 В отчете вы найдете:\n"
-                    "• Полный анализ компании\n"
-                    "• Исследование рынка\n"
-                    "• Анализ команды\n"
-                    "• Инвестиционную рекомендацию\n\n"
-                    "Спасибо за использование DealMemo Bot! 🚀"
-                ),
+                filename=f"dealmemo_{file_name.replace('.pptx', '').replace('.pdf', '')}.{file_extension}",
+                caption=caption,
                 parse_mode=ParseMode.MARKDOWN
             )
 

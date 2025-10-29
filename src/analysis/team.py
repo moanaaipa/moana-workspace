@@ -1,9 +1,7 @@
-import os 
+import os
 from langchain_openai import ChatOpenAI  # Будет заменен на Gemini через patch
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage, ToolMessage
-import requests
 
-from src.core.config import config
 from src.base import Graph, Node
 from openai import OpenAI
 from src.core.posthog_log import posthog_log as posthog
@@ -41,16 +39,9 @@ class ReviewTeamNode(Node):
         )
 
     def search_linkedin(self, term: str) -> dict:
-        url = "https://linkedin-api8.p.rapidapi.com/search-people"
-        querystring = {"keywords": term}
-        headers = {
-            "x-rapidapi-key": config.RAPID_API_KEY,
-            "x-rapidapi-host": "linkedin-api8.p.rapidapi.com"
-        }
-        response = requests.get(url, headers=headers, params=querystring)
-        result = response.json()
-        self.log(f"Searched on LinkedIn for {term}:\n{result}")
-        return result
+        # RapidAPI не используется
+        self.log(f"⚠️  LinkedIn search disabled (no RapidAPI) for {term}")
+        return {"data": []}
 
 
     def get_linkedin_profile(self, profile_url: str) -> dict:
@@ -58,16 +49,11 @@ class ReviewTeamNode(Node):
             self.log(f"Getting profile from cache {profile_url}:\n{self.profile_cache[profile_url]}")
             return self.profile_cache[profile_url]
 
-        url = "https://linkedin-api8.p.rapidapi.com/get-profile-data-by-url"
-        querystring = {"url": profile_url}
-        headers = {
-            "x-rapidapi-key": config.RAPID_API_KEY,
-            "x-rapidapi-host": "linkedin-api8.p.rapidapi.com"
-        }
-        response = requests.get(url, headers=headers, params=querystring)
-        result = response.json()
+        # RapidAPI не используется, возвращаем пустой результат
+        # Можно было бы использовать Gemini для поиска профиля, но это необязательно
+        self.log(f"⚠️  LinkedIn profile fetch disabled (no RapidAPI) for {profile_url}")
+        result = {"data": {}}
         self.profile_cache[profile_url] = result
-        self.log(f"Fetched LinkedIn profile {profile_url}:\n{result}")
         return result
 
 
