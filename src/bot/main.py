@@ -31,8 +31,36 @@ class DealMemoBot:
     """Главный класс телеграм-бота для анализа питч-деков"""
 
     def __init__(self):
-        self.app = Application.builder().token(TELEGRAM_TOKEN).build()
+        # Создаем thread pool для параллельной обработки PDF
+        from concurrent.futures import ThreadPoolExecutor
+        executor = ThreadPoolExecutor(max_workers=5)  # До 5 PDF одновременно
+
+        # Включаем параллельную обработку запросов
+        self.app = (
+            Application.builder()
+            .token(TELEGRAM_TOKEN)
+            .concurrent_updates(True)  # Позволяет обрабатывать несколько апдейтов одновременно
+            .build()
+        )
+
+        # Устанавливаем executor для asyncio
+        import asyncio
+        loop = asyncio.get_event_loop()
+        loop.set_default_executor(executor)
+
         self._setup_handlers()
+        # Регистрируем команды при старте
+        self.app.post_init = self._post_init
+
+    async def _post_init(self, application):
+        """Настройка команд бота после инициализации"""
+        from telegram import BotCommand
+        commands = [
+            BotCommand("start", "🚀 Начать работу сботом"),
+            BotCommand("help", "📖 Помощь и инструкции"),
+        ]
+        await application.bot.set_my_commands(commands)
+        print("✅ Команды бота зарегистрированы")
 
     def _setup_handlers(self):
         """Настройка обработчиков команд и сообщений"""

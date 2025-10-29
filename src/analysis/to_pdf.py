@@ -1,4 +1,9 @@
 import os
+
+# Добавляем LaTeX в PATH для pdflatex библиотеки
+if "/Library/TeX/texbin" not in os.environ.get("PATH", ""):
+    os.environ["PATH"] = f"/Library/TeX/texbin:{os.environ.get('PATH', '')}"
+
 from langchain_openai import ChatOpenAI  # Будет заменен на Gemini через patch
 import shutil
 import subprocess
@@ -171,11 +176,56 @@ class ReviewToPDFNode(Node):
         print(rendered_latex)
 
         try:
-            pdfl = pdflatex.PDFLaTeX.from_binarystring(rendered_latex.encode(), "filename")
-            pdf, log, completed_process = pdfl.create_pdf(keep_pdf_file=True, keep_log_file=False)
-            return pdf
+            # Проверяем доступность pdflatex
+            pdflatex_check = subprocess.run(['which', 'pdflatex'], capture_output=True, text=True)
+            print(f"🔍 pdflatex path: {pdflatex_check.stdout.strip()}")
+
+            if not pdflatex_check.stdout.strip():
+                raise Exception("pdflatex not found in PATH")
+
+            # Создаем PDF через библиотеку pdflatex
+            import tempfile
+            with tempfile.TemporaryDirectory() as tmpdir:
+                tex_file = os.path.join(tmpdir, "document.tex")
+                pdf_file = os.path.join(tmpdir, "document.pdf")
+
+                # Записываем LaTeX файл
+                with open(tex_file, 'w', encoding='utf-8') as f:
+                    f.write(rendered_latex)
+
+                print(f"📝 LaTeX file written to: {tex_file}")
+
+                # Запускаем pdflatex напрямую
+                result = subprocess.run(
+                    ['pdflatex', '-interaction=nonstopmode', '-output-directory', tmpdir, tex_file],
+                    capture_output=True,
+                    text=True,
+                    timeout=60
+                )
+
+                print(f"🔧 pdflatex exit code: {result.returncode}")
+
+                # Проверяем что PDF создан (exit code может быть 1 даже при успехе из-за warnings)
+                if not os.path.exists(pdf_file):
+                    print(f"❌ pdflatex stderr:\n{result.stderr}")
+                    print(f"📄 pdflatex stdout (last 2000 chars):\n{result.stdout[-2000:]}")
+                    raise Exception(f"PDF file not created at {pdf_file}")
+
+                if result.returncode != 0:
+                    print(f"⚠️  pdflatex had warnings (exit code {result.returncode}), but PDF was created")
+                    if result.stdout:
+                        # Показываем последние ошибки/предупреждения
+                        print(f"📄 LaTeX warnings (last 500 chars):\n{result.stdout[-500:]}")
+
+                with open(pdf_file, 'rb') as f:
+                    pdf = f.read()
+
+                print(f"✅ PDF created successfully! Size: {len(pdf)} bytes")
+                return pdf
         except Exception as e:
             print(f"⚠️  LaTeX недоступен: {e}")
+            import traceback
+            print(f"Traceback: {traceback.format_exc()}")
             print("📝 Создаю текстовый отчет...")
             # Fallback: создаем подробный текстовый отчет
             text_report = self._create_text_fallback(analysis)
