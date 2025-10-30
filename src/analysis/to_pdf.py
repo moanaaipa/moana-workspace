@@ -195,11 +195,10 @@ class ReviewToPDFNode(Node):
 
                 print(f"📝 LaTeX file written to: {tex_file}")
 
-                # Запускаем pdflatex напрямую
+                # Запускаем pdflatex напрямую (без декодирования вывода)
                 result = subprocess.run(
                     ['pdflatex', '-interaction=nonstopmode', '-output-directory', tmpdir, tex_file],
                     capture_output=True,
-                    text=True,
                     timeout=60
                 )
 
@@ -207,15 +206,24 @@ class ReviewToPDFNode(Node):
 
                 # Проверяем что PDF создан (exit code может быть 1 даже при успехе из-за warnings)
                 if not os.path.exists(pdf_file):
-                    print(f"❌ pdflatex stderr:\n{result.stderr}")
-                    print(f"📄 pdflatex stdout (last 2000 chars):\n{result.stdout[-2000:]}")
+                    # Пытаемся декодировать вывод с разными кодировками
+                    try:
+                        stderr = result.stderr.decode('utf-8', errors='replace')
+                        stdout = result.stdout.decode('utf-8', errors='replace')
+                    except:
+                        stderr = str(result.stderr)
+                        stdout = str(result.stdout)
+                    print(f"❌ pdflatex stderr:\n{stderr}")
+                    print(f"📄 pdflatex stdout (last 2000 chars):\n{stdout[-2000:]}")
                     raise Exception(f"PDF file not created at {pdf_file}")
 
                 if result.returncode != 0:
                     print(f"⚠️  pdflatex had warnings (exit code {result.returncode}), but PDF was created")
-                    if result.stdout:
-                        # Показываем последние ошибки/предупреждения
-                        print(f"📄 LaTeX warnings (last 500 chars):\n{result.stdout[-500:]}")
+                    try:
+                        stdout = result.stdout.decode('utf-8', errors='replace')
+                        print(f"📄 LaTeX warnings (last 500 chars):\n{stdout[-500:]}")
+                    except:
+                        print(f"📄 LaTeX warnings: (unable to decode output)")
 
                 with open(pdf_file, 'rb') as f:
                     pdf = f.read()
