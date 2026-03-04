@@ -301,6 +301,8 @@ After the XML output, list all source URLs used."""
         is_marketplace = self.check_if_marketplace(quick_structured_response.problem)
         if is_marketplace:
             Bill_G_Analysis, Bill_G_score = self.run_node(Bill_G_AnalysisNode, content)
+            # Filter out None values from Bill_G_Analysis
+            Bill_G_Analysis = [item for item in Bill_G_Analysis if item is not None]
         else:
             Bill_G_Analysis = []
             Bill_G_score = 0

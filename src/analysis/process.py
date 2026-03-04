@@ -3,6 +3,7 @@ import tempfile
 import subprocess
 import magic
 import requests
+from typing import Dict, Any, Optional
 
 from src.base import Graph, Node
 from src.core.config import config
@@ -12,6 +13,7 @@ from src.parsers.pdf_as_image_parser import PdfAsImageParser
 from .models import CompanyAnalysis, Basics, MarketSize, RecentNews
 from .review import ReviewDeckNode
 from .to_pdf import ReviewToPDFNode
+from .to_onepager import OnePagerToPDFNode
 from .websearch import WebSearchNode
 from .yc_analysis import PitchDeckEvaluation
 
@@ -84,7 +86,14 @@ class ProcessDeckNode(Node):
         # else:
         #     raise ValueError(f"Unsupported file type: {mime_type}")
 
-    def run(self, file_bytes: bytes, file_id: str):
+    def run(self, file_bytes: bytes, file_id: str) -> Optional[Dict[str, Any]]:
+        """
+        Process a pitch deck and generate both one-pager and full report PDFs.
+
+        Returns:
+            Dict with keys: 'one_pager', 'full_report', 'company_name'
+            or None if processing fails
+        """
         import sys
         try:
             print("[ProcessDeckNode] START - Parsing content...", flush=True)
@@ -92,17 +101,33 @@ class ProcessDeckNode(Node):
             content = self.parse_content(file_bytes)
             print(f"[ProcessDeckNode] Content parsed, length: {len(content)}", flush=True)
 
+            # Extract logo from first page
+            print("[ProcessDeckNode] Extracting logo from first page...", flush=True)
+            logo_base64 = PdfAsImageParser.extract_logo_from_first_page(file_bytes)
+            print(f"[ProcessDeckNode] Logo extracted: {logo_base64 is not None}", flush=True)
+
             print("[ProcessDeckNode] Running ReviewDeckNode...", flush=True)
             sys.stdout.flush()
-            review = self.run_node(ReviewDeckNode, content)
+            review: CompanyAnalysis = self.run_node(ReviewDeckNode, content)
             print(f"[ProcessDeckNode] Review completed: {type(review)}", flush=True)
 
+            # Generate one-pager PDF
+            print("[ProcessDeckNode] Running OnePagerToPDFNode...", flush=True)
+            sys.stdout.flush()
+            one_pager_pdf = self.run_node(OnePagerToPDFNode, review, logo_base64)
+            print(f"[ProcessDeckNode] One-pager PDF generated, size: {len(one_pager_pdf) if one_pager_pdf else 0} bytes", flush=True)
+
+            # Generate full report PDF
             print("[ProcessDeckNode] Running ReviewToPDFNode...", flush=True)
             sys.stdout.flush()
-            pdf = self.run_node(ReviewToPDFNode, review)
-            print(f"[ProcessDeckNode] PDF generated, size: {len(pdf) if pdf else 0} bytes", flush=True)
+            full_report_pdf = self.run_node(ReviewToPDFNode, review)
+            print(f"[ProcessDeckNode] Full report PDF generated, size: {len(full_report_pdf) if full_report_pdf else 0} bytes", flush=True)
 
-            return pdf
+            return {
+                'one_pager': one_pager_pdf,
+                'full_report': full_report_pdf,
+                'company_name': review.company_name,
+            }
         except Exception as e:
             import traceback
             print(f"[ProcessDeckNode] ❌ ERROR: {e}", flush=True)
@@ -128,8 +153,14 @@ class ProcessDeckFileBytes(Graph):
     node_name = "Processing pitch deck by file"
     graph_version = "pitch"
 
-    def run(self, file_bytes: bytes, file_id: str):
+    def run(self, file_bytes: bytes, file_id: str) -> Optional[Dict[str, Any]]:
+        """
+        Process a pitch deck from bytes.
 
+        Returns:
+            Dict with keys: 'one_pager', 'full_report', 'company_name'
+            or None if processing fails
+        """
         self.log(f"Reading pitch deck from bytes")
         result = self.run_node(ProcessDeckNode, file_bytes=file_bytes, file_id=file_id)
         return result

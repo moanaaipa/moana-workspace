@@ -6,14 +6,17 @@ from src.base import Graph, Node
 from openai import OpenAI
 from src.core.posthog_log import posthog_log as posthog
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 from .models import Founder
 
 
 class FounderResponse(BaseModel):
     name: str = Field(..., description="Name of the founder")
-    role: str | None = Field(..., description="Role of the founder in the company")
-    linkedin_url: str | None = Field(..., description="LinkedIn url of the founder if exists")
+    role: Optional[str] = Field(None, description="Role of the founder in the company")
+    linkedin_url: Optional[str] = Field(None, description="LinkedIn url of the founder if exists", alias="linkedin_profile_url")
+
+    class Config:
+        populate_by_name = True  # Allow both field name and alias
 
 
 class CompanyFoundersResponse(BaseModel):

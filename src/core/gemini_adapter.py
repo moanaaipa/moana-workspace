@@ -4,7 +4,7 @@
 
 import os
 import json
-from typing import List, Optional, Any, Dict
+from typing import List, Optional, Any, Dict, Union, Type
 from pydantic import BaseModel
 import google.generativeai as genai
 from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage, AIMessage
@@ -36,7 +36,7 @@ class GeminiChatModel:
         """
         self.model_name = self._map_model_name(model)
         self.api_key = api_key or os.getenv("GEMINI_API_KEY")
-        self.timeout = timeout or 180  # Увеличиваем default до 3 минут
+        self.timeout = timeout or 300  # Увеличиваем default до 5 минут
         self.max_retries = max_retries
         self.temperature = temperature
         self.structured_output_schema = None
@@ -56,34 +56,40 @@ class GeminiChatModel:
             client_options=client_options
         )
 
-        # Create model with Gemini 2.5
+        # Create model with Gemini 2.5 Flash (fast, reliable)
         try:
             self.model = genai.GenerativeModel(self.model_name)
+            print(f"✅ Using Gemini model: {self.model_name}")
         except Exception as e:
             print(f"Не удалось создать модель {self.model_name}: {e}")
-            print(f"Пробую models/gemini-2.5-flash...")
-            self.model = genai.GenerativeModel('models/gemini-2.5-flash')
-            self.model_name = 'models/gemini-2.5-flash'
+            print(f"Пробую gemini-2.5-flash...")
+            self.model = genai.GenerativeModel('gemini-2.5-flash')
+            self.model_name = 'gemini-2.5-flash'
 
     def _map_model_name(self, openai_model: str) -> str:
         """
         Маппинг названий моделей OpenAI -> Gemini
 
+        Latest Gemini models (as of March 2026):
+        - gemini-3.1-pro-preview: Advanced reasoning and agentic capabilities (newest)
+        - gemini-3.1-flash-lite-preview: Fastest variant with frontier-class performance
+
         Args:
             openai_model: Название модели OpenAI (например, gpt-5, gpt-4)
 
         Returns:
-            Название модели Gemini (с префиксом models/)
+            Название модели Gemini
         """
         mapping = {
-            "gpt-5": "models/gemini-2.5-flash",  # Используем Flash для всех - выше лимиты
-            "gpt-4": "models/gemini-2.5-flash",
-            "gpt-4-turbo": "models/gemini-2.5-flash",
-            "gpt-3.5-turbo": "models/gemini-2.5-flash",
-            "o1": "models/gemini-2.5-flash",
-            "gpt-4o": "models/gemini-2.5-flash",
+            # Use Gemini 2.5 Flash for best speed/quality balance
+            "gpt-5": "gemini-2.5-flash",
+            "gpt-4": "gemini-2.5-flash",
+            "gpt-4-turbo": "gemini-2.5-flash",
+            "o1": "gemini-2.5-flash",
+            "gpt-4o": "gemini-2.5-flash",
+            "gpt-3.5-turbo": "gemini-2.5-flash",
         }
-        return mapping.get(openai_model, "models/gemini-2.5-flash")
+        return mapping.get(openai_model, "gemini-2.5-flash")
 
     def _convert_messages(self, messages: List[BaseMessage]) -> List[Dict[str, str]]:
         """
@@ -191,6 +197,10 @@ class GeminiChatModel:
 
                     parsed = json.loads(content)
 
+                    # If API returns a list, extract the first element
+                    if isinstance(parsed, list) and len(parsed) > 0:
+                        parsed = parsed[0]
+
                     # Нормализация данных перед валидацией
                     # Автоматически конвертируем строки в списки для полей List[str]
                     if hasattr(self.structured_output_class, 'model_fields'):
@@ -213,7 +223,7 @@ class GeminiChatModel:
             print(f"Ошибка при вызове Gemini: {e}")
             raise
 
-    def _parse_keyvalue_string(self, text: str, model_class: type[BaseModel]) -> dict | None:
+    def _parse_keyvalue_string(self, text: str, model_class: Type[BaseModel]) -> Optional[dict]:
         """
         Парсит строку вида "key1: value1, key2: value2, ..." в объект
         Например: "product_live: Yes, product_type: Software, ..."
@@ -244,7 +254,7 @@ class GeminiChatModel:
         except:
             return None
 
-    def _parse_criterion_number(self, score: int | float, model_class: type[BaseModel]) -> dict:
+    def _parse_criterion_number(self, score: Union[int, float], model_class: Type[BaseModel]) -> dict:
         """
         Конвертирует число в объект CriterionEvaluation {score: int, feedback: str}
         """
@@ -260,7 +270,7 @@ class GeminiChatModel:
             'feedback': f"Score: {int(score)}/10"
         }
 
-    def _parse_decision_string(self, text: str, model_class: type[BaseModel]) -> dict:
+    def _parse_decision_string(self, text: str, model_class: Type[BaseModel]) -> dict:
         """
         Парсит строку вида "Yes. Explanation..." или "No. Explanation..."
         в объект DecisionReasoning {decision: bool, reasoning: str}
@@ -318,7 +328,7 @@ class GeminiChatModel:
         else:
             return data
 
-    def _normalize_parsed_data(self, data: dict, model_class: type[BaseModel]) -> dict:
+    def _normalize_parsed_data(self, data: dict, model_class: Type[BaseModel]) -> dict:
         """
         Нормализует parsed JSON данные для соответствия Pydantic модели
         Автоматически конвертирует str -> List[str] где нужно
@@ -405,7 +415,7 @@ class GeminiChatModel:
 
         return normalized
 
-    def with_structured_output(self, schema: type[BaseModel]):
+    def with_structured_output(self, schema: Type[BaseModel]):
         """
         Настраивает модель для возврата структурированного вывода
 

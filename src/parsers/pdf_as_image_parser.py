@@ -1,5 +1,6 @@
 import base64
 from io import BytesIO
+from typing import Optional
 import fitz
 import google.generativeai as genai
 from PIL import Image
@@ -8,6 +9,47 @@ from src.core.config import config
 from src.parsers.base_parser import BaseParser
 
 class PdfAsImageParser(BaseParser):
+
+    @classmethod
+    def extract_logo_from_first_page(cls, pdf_bytes: bytes) -> Optional[str]:
+        """
+        Extract logo from the first page of a PDF by cropping the top 1/4.
+
+        Args:
+            pdf_bytes: Raw PDF file bytes
+
+        Returns:
+            Base64-encoded PNG string or None if extraction fails
+        """
+        try:
+            doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+            if len(doc) == 0:
+                doc.close()
+                return None
+
+            page = doc[0]
+
+            # Get page dimensions
+            rect = page.rect
+
+            # Crop top 1/4 of the page (typical logo location)
+            crop_rect = fitz.Rect(rect.x0, rect.y0, rect.x1, rect.y0 + (rect.height / 4))
+
+            # Render at 3x zoom for better quality
+            mat = fitz.Matrix(3, 3)
+            pix = page.get_pixmap(matrix=mat, clip=crop_rect)
+
+            # Convert to PNG bytes
+            img_bytes = pix.tobytes("png")
+
+            doc.close()
+
+            # Encode as base64
+            return base64.b64encode(img_bytes).decode('utf-8')
+
+        except Exception as e:
+            print(f"Error extracting logo: {e}")
+            return None
 
     @classmethod
     def process_image(cls, image_bytes):
@@ -33,8 +75,8 @@ class PdfAsImageParser(BaseParser):
             # Configure Gemini
             genai.configure(api_key=gemini_api_key)
 
-            # Use Gemini 2.5 Flash for vision (fastest and supports images)
-            model = genai.GenerativeModel('models/gemini-2.5-flash')
+            # Use Gemini 2.5 Flash for vision (fast, reliable)
+            model = genai.GenerativeModel('gemini-2.5-flash')
 
             # Convert BytesIO to PIL Image
             image_bytes.seek(0)

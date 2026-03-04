@@ -1,7 +1,46 @@
 from __future__ import annotations
 
+from enum import Enum
 from pydantic import BaseModel, Field
 from typing import List, Optional
+
+
+class TrafficLightColor(str, Enum):
+    GREEN = "green"
+    YELLOW = "yellow"
+    RED = "red"
+
+
+class VerdictType(str, Enum):
+    PASS = "Pass"
+    MAYBE = "Maybe"
+    INVEST = "Invest"
+
+
+class TrafficLightIndicator(BaseModel):
+    name: str = Field(..., description="Name of the criterion")
+    score: int = Field(..., ge=1, le=10, description="Score from 1 to 10")
+    color: TrafficLightColor = Field(..., description="Traffic light color based on score")
+    short_feedback: str = Field(..., description="Brief feedback for this criterion")
+
+
+class OnePagerData(BaseModel):
+    company_name: str = Field(..., description="Name of the company")
+    tagline: str = Field(..., description="One-liner tagline")
+    logo_image_base64: Optional[str] = Field(None, description="Base64-encoded logo image")
+    basics_summary: str = Field(..., description="2-sentence summary of basics")
+    problem_summary: str = Field(..., description="2-sentence problem summary")
+    solution_summary: str = Field(..., description="2-sentence solution summary")
+    traction_summary: str = Field(..., description="2-sentence traction summary")
+    team_summary: str = Field(..., description="2-sentence team summary")
+    market_summary: str = Field(..., description="2-sentence market summary")
+    competition_summary: str = Field(..., description="2-sentence competition summary")
+    indicators: List[TrafficLightIndicator] = Field(..., description="10 traffic light indicators")
+    verdict: VerdictType = Field(..., description="Investment verdict")
+    verdict_reasoning: str = Field(..., description="Brief reasoning for verdict")
+    pros: List[str] = Field(..., description="List of pros (max 5)")
+    cons: List[str] = Field(..., description="List of cons (max 5)")
+    red_flags: List[str] = Field(..., description="List of red flags from low-scoring criteria")
 
 
 class Basics(BaseModel):
@@ -24,8 +63,8 @@ class Basics(BaseModel):
 
 class Founder(BaseModel):
     name: str = Field(..., description="Founder's name")
-    profile_url: str | None = Field(..., description="URL to founder's profile")
-    profile_info: str | None = Field(..., description="Quick info about the founder")
+    profile_url: Optional[str] = Field(..., description="URL to founder's profile")
+    profile_info: Optional[str] = Field(..., description="Quick info about the founder")
 
 
 class Source(BaseModel):

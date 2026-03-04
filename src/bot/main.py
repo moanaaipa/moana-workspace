@@ -159,6 +159,49 @@ class DealMemoBot:
         query = update.callback_query
         await query.answer()
 
+        if query.data == "full_report":
+            # Handle full report request
+            full_report = context.user_data.get('full_report')
+            company_name = context.user_data.get('company_name', 'Unknown')
+            file_name = context.user_data.get('file_name', 'document')
+
+            if full_report is None:
+                await query.message.reply_text(
+                    "❌ Полный отчет недоступен.\n\n"
+                    "Пожалуйста, загрузите питч-дек снова.",
+                    parse_mode=ParseMode.MARKDOWN
+                )
+                return
+
+            # Определяем тип файла
+            is_pdf = full_report[:4] == b'%PDF' if full_report else False
+            file_extension = 'pdf' if is_pdf else 'txt'
+
+            caption = (
+                f"✅ *Полный инвестиционный меморандум: {company_name}*\n\n"
+                "📊 В отчете вы найдете:\n"
+                "• Полный анализ компании\n"
+                "• Исследование рынка (TAM/SAM/SOM)\n"
+                "• Анализ команды и основателей\n"
+                "• Конкурентный анализ\n"
+                "• Оценку по критериям YC\n"
+                "• Bill Gurley анализ\n"
+                "• Инвестиционную рекомендацию\n\n"
+                "Спасибо за использование DealMemo Bot! 🚀"
+            )
+
+            if not is_pdf:
+                caption += "\n\n⚠️ _Отчет в текстовом формате (установите LaTeX для PDF)_"
+
+            safe_name = file_name.replace('.pptx', '').replace('.pdf', '').replace(' ', '_')
+            await query.message.reply_document(
+                document=full_report,
+                filename=f"dealmemo_{safe_name}.{file_extension}",
+                caption=caption,
+                parse_mode=ParseMode.MARKDOWN
+            )
+            return
+
         if query.data == "help":
             help_text = (
                 "📚 *Справка DealMemo Bot*\n\n"
@@ -354,6 +397,16 @@ class DealMemoBot:
             if pdf_result is None:
                 raise Exception("Ошибка при обработке файла")
 
+            # Extract results
+            one_pager = pdf_result.get('one_pager')
+            full_report = pdf_result.get('full_report')
+            company_name = pdf_result.get('company_name', 'Unknown')
+
+            # Store full report in user_data for later retrieval
+            context.user_data['full_report'] = full_report
+            context.user_data['company_name'] = company_name
+            context.user_data['file_name'] = file_name
+
             # Финальный статус
             await status_msg.edit_text(
                 "✅ *Анализ завершен!*\n\n"
@@ -367,29 +420,30 @@ class DealMemoBot:
             )
 
             # Определяем тип файла - PDF начинается с "%PDF"
-            is_pdf = pdf_result[:4] == b'%PDF'
+            is_pdf = one_pager[:4] == b'%PDF' if one_pager else False
             file_extension = 'pdf' if is_pdf else 'txt'
 
             caption = (
-                "✅ *Ваш инвестиционный меморандум готов!*\n\n"
-                "📊 В отчете вы найдете:\n"
-                "• Полный анализ компании\n"
-                "• Исследование рынка\n"
-                "• Анализ команды\n"
-                "• Инвестиционную рекомендацию\n\n"
+                f"📋 *One-Pager: {company_name}*\n\n"
+                "Это краткий обзор стартапа с ключевыми метриками.\n\n"
+                "Нажмите кнопку ниже, чтобы получить полный отчет."
             )
 
             if not is_pdf:
-                caption += "⚠️ _Отчет в текстовом формате (установите LaTeX для PDF)_\n\n"
+                caption += "\n\n⚠️ _Отчет в текстовом формате (установите LaTeX для PDF)_"
 
-            caption += "Спасибо за использование DealMemo Bot! 🚀"
+            # Create inline keyboard with "Generate Full Report" button
+            keyboard = [[InlineKeyboardButton("📄 Получить полный отчет", callback_data="full_report")]]
+            reply_markup = InlineKeyboardMarkup(keyboard)
 
-            # Отправляем отчет с правильным расширением
+            # Отправляем one-pager с кнопкой для полного отчета
+            safe_name = file_name.replace('.pptx', '').replace('.pdf', '').replace(' ', '_')
             await update.message.reply_document(
-                document=pdf_result,
-                filename=f"dealmemo_{file_name.replace('.pptx', '').replace('.pdf', '')}.{file_extension}",
+                document=one_pager,
+                filename=f"onepager_{safe_name}.{file_extension}",
                 caption=caption,
-                parse_mode=ParseMode.MARKDOWN
+                parse_mode=ParseMode.MARKDOWN,
+                reply_markup=reply_markup
             )
 
             # Удаляем статусное сообщение
@@ -412,10 +466,13 @@ class DealMemoBot:
                 parse_mode=ParseMode.MARKDOWN
             )
 
-    def _process_deck(self, file_bytes: bytes, file_id: str) -> bytes:
+    def _process_deck(self, file_bytes: bytes, file_id: str) -> dict:
         """
         Синхронная функция для обработки питч-дека
         Вызывается в отдельном потоке
+
+        Returns:
+            Dict with keys: 'one_pager', 'full_report', 'company_name'
         """
         try:
             graph = ProcessDeckFileBytes()

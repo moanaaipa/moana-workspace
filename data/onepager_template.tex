@@ -1,0 +1,173 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.5in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+
+% Define colors
+\definecolor{scoregreen}{RGB}{34, 139, 34}
+\definecolor{scoreyellow}{RGB}{200, 150, 0}
+\definecolor{scorered}{RGB}{180, 50, 50}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{darkgray}{RGB}{80, 80, 80}
+\definecolor{accentblue}{RGB}{41, 98, 255}
+
+% Verdict colors
+\definecolor{passcolor}{RGB}{180, 50, 50}
+\definecolor{maybecolor}{RGB}{200, 150, 0}
+\definecolor{investcolor}{RGB}{34, 139, 34}
+\definecolor{passbg}{RGB}{255, 240, 240}
+\definecolor{maybebg}{RGB}{255, 250, 230}
+\definecolor{investbg}{RGB}{240, 255, 240}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ============ HEADER ============
+\begin{center}
+{\LARGE \textbf{ {{company_name}} }}\\[0.3em]
+{\large \textit{ {{tagline}} }}\\[0.2em]
+{\small \textcolor{darkgray}{ {{stage_info}} }}
+\end{center}
+
+\vspace{0.3cm}
+\hrule
+\vspace{0.3cm}
+
+% ============ TWO COLUMN LAYOUT ============
+\begin{minipage}[t]{0.52\textwidth}
+\small
+
+% --- Investment Thesis ---
+\textbf{\textcolor{accentblue}{INVESTMENT THESIS}}\\[0.1em]
+{{investment_thesis}}
+
+\vspace{0.25cm}
+
+% --- The Opportunity ---
+\textbf{\textcolor{accentblue}{THE OPPORTUNITY}}\\[0.1em]
+\textit{Problem:} {{problem_summary}}\\[0.15em]
+\textit{Solution:} {{solution_summary}}
+
+\vspace{0.25cm}
+
+% --- Traction ---
+\textbf{\textcolor{accentblue}{TRACTION}}
+\begin{itemize}[leftmargin=1em, nosep, topsep=2pt]
+\footnotesize
+{% for metric in traction_metrics %}
+\item {{metric}}
+{% endfor %}
+\end{itemize}
+
+\vspace{0.2cm}
+
+% --- Team ---
+\textbf{\textcolor{accentblue}{TEAM}}\\[0.1em]
+{{team_summary}}
+
+\vspace{0.25cm}
+
+% --- The Ask ---
+\textbf{\textcolor{accentblue}{THE ASK}}\\[0.1em]
+{{ask_summary}}
+
+\vspace{0.25cm}
+
+% --- Red Flags (if any) ---
+{% if red_flags %}
+\fcolorbox{scorered}{passbg}{
+\parbox{0.92\linewidth}{
+\textbf{\textcolor{scorered}{$\triangle$ RED FLAGS}}
+\begin{itemize}[leftmargin=1em, nosep, topsep=2pt]
+\scriptsize
+{% for flag in red_flags %}
+\item {{flag}}
+{% endfor %}
+\end{itemize}
+}}
+{% endif %}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.44\textwidth}
+\small
+
+% --- Overall Score ---
+\begin{center}
+\fcolorbox{darkgray}{lightgray}{
+\parbox{0.85\linewidth}{
+\begin{center}
+\textbf{OVERALL SCORE}\\[0.2em]
+{\LARGE \textbf{ {{total_score}} / 100}}
+\end{center}
+}}
+\end{center}
+
+\vspace{0.3cm}
+
+% --- Key Scores (5 consolidated) ---
+\textbf{KEY SCORES}\\[0.2em]
+
+{% for score in key_scores %}
+{% if score.color == 'green' %}
+\textcolor{scoregreen}{\rule{0.8em}{0.8em}} \textbf{ {{score.name}} }: {{score.value}}/10\\[-0.1em]
+{\scriptsize \textcolor{darkgray}{ {{score.note}} }}\\[0.15em]
+{% elif score.color == 'yellow' %}
+\textcolor{scoreyellow}{\rule{0.8em}{0.8em}} \textbf{ {{score.name}} }: {{score.value}}/10\\[-0.1em]
+{\scriptsize \textcolor{darkgray}{ {{score.note}} }}\\[0.15em]
+{% else %}
+\textcolor{scorered}{\rule{0.8em}{0.8em}} \textbf{ {{score.name}} }: {{score.value}}/10\\[-0.1em]
+{\scriptsize \textcolor{darkgray}{ {{score.note}} }}\\[0.15em]
+{% endif %}
+{% endfor %}
+
+\vspace{0.3cm}
+
+% --- Verdict Box ---
+{% if verdict == 'Invest' %}
+\fcolorbox{investcolor}{investbg}{
+\parbox{0.85\linewidth}{
+\begin{center}
+{\large \textbf{\textcolor{investcolor}{VERDICT: INVEST}}}
+\end{center}
+\footnotesize {{verdict_reasoning}}
+}}
+{% elif verdict == 'Maybe' %}
+\fcolorbox{maybecolor}{maybebg}{
+\parbox{0.85\linewidth}{
+\begin{center}
+{\large \textbf{\textcolor{maybecolor}{VERDICT: MAYBE}}}
+\end{center}
+\footnotesize {{verdict_reasoning}}
+}}
+{% else %}
+\fcolorbox{passcolor}{passbg}{
+\parbox{0.85\linewidth}{
+\begin{center}
+{\large \textbf{\textcolor{passcolor}{VERDICT: PASS}}}
+\end{center}
+\footnotesize {{verdict_reasoning}}
+}}
+{% endif %}
+
+\vspace{0.3cm}
+
+% --- Key Questions ---
+{% if key_questions %}
+\vspace{0.2cm}
+\textbf{KEY QUESTIONS}
+\begin{itemize}[leftmargin=1em, nosep, topsep=2pt]
+\scriptsize
+{% for question in key_questions %}
+\item {{question}}
+{% endfor %}
+\end{itemize}
+{% endif %}
+
+\end{minipage}
+
+\end{document}

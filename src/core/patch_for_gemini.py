@@ -19,5 +19,5 @@ def patch_openai_to_gemini():
     sys.modules['langchain_openai'] = MockLangChainOpenAI()
 
     print("✅ Gemini API активирован")
-    print("   ChatOpenAI → Gemini")
-    print("   Все модели → gemini-2.5-flash (выше лимиты)")
+    print("   ChatOpenAI → Gemini 2.5 Flash (fast & reliable)")
+    print("   Model: gemini-2.5-flash")
